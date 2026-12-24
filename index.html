@@ -27,6 +27,7 @@ li{display:flex;gap:14px;align-items:center;justify-content:space-between;paddin
 li:last-child{border-bottom:1px solid var(--line)}
 h3{font-size:22px}
 .go{flex:none;background:var(--accent);color:var(--on);font-weight:600;text-decoration:none;padding:12px 20px;border-radius:8px}
+li .han{color:var(--k1);font-weight:600}
 li .lk{display:flex;gap:20px} .lk a{color:var(--accent);font-weight:600;padding:8px 0}
 :focus-visible{outline:3px solid var(--k2);outline-offset:3px}
 </style>
@@ -34,7 +35,7 @@ li .lk{display:flex;gap:20px} .lk a{color:var(--accent);font-weight:600;padding:
 <body>
 <main>
 <h1>Đề cuối kì I Toán 12</h1>
-<p>Đề của các Sở GD&amp;ĐT, năm học 2026–2027. Bấm Làm bài để làm ngay trên máy: chấm điểm từng câu, lời giải từng bước, câu khó có mô hình xoay được. Muốn làm trên giấy thì tải đề PDF. Làm xong hết các câu trên máy thì tải được bài giải PDF.</p>
+<p>Đề của các Sở GD&amp;ĐT, năm học 2026–2027. Bấm Làm bài để làm ngay trên máy: chấm điểm từng câu, lời giải từng bước, câu khó có mô hình xoay được. Muốn làm trên giấy thì tải đề PDF. Làm xong hết các câu trên máy thì tải được bài giải PDF. Đề có ghi hạn nộp thì làm hết rồi nộp một lần, lời giải mở sau hạn.</p>
 <ul>
 <li><div><h3>Tây Ninh</h3><p>Mã đề 204, thi 24/12/2026</p><p class="lk"><a href="https://drive.google.com/uc?export=download&amp;id=1paaPXuJq1GYzkmx-1tBXajRjgcSLUjbK">Tải đề</a></p></div><a class="go" href="tay-ninh-204/" aria-label="Làm bài đề Tây Ninh">Làm bài</a></li>
 <li><div><h3>Hà Tĩnh</h3><p>Thi 23/12/2026</p><p class="lk"><a href="https://drive.google.com/uc?export=download&amp;id=1IOlhRT4JYp2cTyd15_P0GJXqpZ8LGxlm">Tải đề</a></p></div><a class="go" href="ha-tinh/" aria-label="Làm bài đề Hà Tĩnh">Làm bài</a></li>
@@ -47,5 +48,15 @@ li .lk{display:flex;gap:20px} .lk a{color:var(--accent);font-weight:600;padding:
 <li><div><h3>Phú Thọ</h3><p>Mã đề 1203</p><p class="lk"><a href="https://drive.google.com/uc?export=download&amp;id=1ZGaeaM0XCExsxOCdFl1AkW2dE2rXoRol">Tải đề</a></p></div><a class="go" href="phu-tho-1203/" aria-label="Làm bài đề Phú Thọ">Làm bài</a></li>
 </ul>
 </main>
+<script src="cauhinh.js?v=3"></script>
+<script>
+/* hạn nộp lấy từ cauhinh.js */
+const K = { "tay-ninh-204/": "tn204-v1", "ha-tinh/": "ht2026-v1", "quang-ninh-0101/": "qn0101-v1", "dong-nai-1202/": "dn1202-v1", "lang-son-255/": "ls255-v1", "khanh-hoa-1201/": "kh1201-v1", "phu-tho-1203/": "pt1203-v1" };
+const ghiHan = () => document.querySelectorAll("li").forEach(li => {
+  const k = K[li.querySelector(".go").getAttribute("href")]; if (!k) return; const t = trangThai(k); li.querySelector(".han")?.remove(); if (t.cd === "mo") return;
+  const p = document.createElement("p"); p.className = "han"; p.textContent = { lam: "Hạn nộp " + t.hanChu, nop: "Đã nộp, lời giải mở lúc " + t.hanChu, xem: "Đã nộp, đã mở lời giải", khoa: "Hết hạn nộp, mở lại " + t.moChu }[t.cd]; li.querySelector("h3").after(p);
+});
+ghiHan(); layGio().then(ghiHan);
+</script>
 </body>
 </html>

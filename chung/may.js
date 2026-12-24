@@ -196,7 +196,9 @@ let PARTS = [["I", "Phần I. Chọn một phương án", "12 câu, mỗi câu 0
 
 /* ============ Trạng thái và chấm điểm ============ */
 let S = { a: {}, done: {} }, hero;
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
+/* đề đang giao lưu bài riêng ở KEY-giao, không lẫn với bài làm lúc đề mở tự do */
+let nbTT = { cd: "mo" };
+const save = () => { try { localStorage.setItem(nbTT.cd === "mo" ? KEY : KEY + "-giao", JSON.stringify(S)); } catch (e) { } };
 const part = q => q.id.match(/^[IV]+/)[0], maxP = { I: .25, II: 1, III: .5, IV: .5 };
 const num = s => { s = String(s ?? "").replace(/\s+/g, "").replace(",", ".").replace(/[−–]/, "-"); const ps = s.match(/^(-?\d+)\s*\/\s*(\d+)$/); if (ps) return ps[1] / ps[2]; return /^-?\d+(\.\d+)?$/.test(s) ? +s : NaN; };
 /* điểm tối đa của một câu: đề đổi maxP.I, maxP.IV..., hoặc ghi q.diem; câu nhiều ô q.k = [{ l: nhãn, n: [các số], d: điểm, u: đơn vị }] */
@@ -220,11 +222,11 @@ function build() {
   tally();
 }
 function renderQ(q, card, no) {
-  card.append(el("div", "qh", `<b>Câu ${no}</b>${q.m && !q.o ? '<span class="tag">có mô hình</span>' : ""}<span class="res"></span>`), math(el("div", "stem", q.q)));
+  card.append(el("div", "qh", `<b>Câu ${no}</b>${q.m && !q.o && nbTT.cd !== "lam" ? '<span class="tag">có mô hình</span>' : ""}<span class="res"></span>`), math(el("div", "stem", q.q)));
   if (q.fig) new Model(card, q.fig); if (q.q2) card.append(math(el("div", "stem", q.q2)));
-  const done = S.done[q.id], a = S.a[q.id], finish = st => { S.done[q.id] = st; save(); lock(q, card); openSol(q, card); tally(); const c = $("#chip-" + q.id), h = $("#chips"); h.scrollTo({ left: c.offsetLeft - h.offsetLeft - h.clientWidth / 2, behavior: "smooth" }); };
+  const lam = nbTT.cd === "lam", done = !lam && S.done[q.id], a = S.a[q.id], finish = st => { if (lam) return nbGhi(q, card); S.done[q.id] = st; save(); lock(q, card); openSol(q, card); tally(); const c = $("#chip-" + q.id), h = $("#chips"); h.scrollTo({ left: c.offsetLeft - h.offsetLeft - h.clientWidth / 2, behavior: "smooth" }); };
   if (q.o) {
-    const box = el("div", "opts"); if (q.cot) box.style.gridTemplateColumns = "1fr"; q.o.forEach((t, i) => { const b = math(el("button", "opt", `<b>${"ABCD"[i]}</b><span>${t}</span>`)); b.onclick = () => { S.a[q.id] = i; finish("ok"); }; box.append(b); }); card.append(box);
+    const box = el("div", "opts"); if (q.cot) box.style.gridTemplateColumns = "1fr"; q.o.forEach((t, i) => { const b = math(el("button", "opt", `<b>${"ABCD"[i]}</b><span>${t}</span>`)); b.onclick = () => { S.a[q.id] = i; finish("ok"); }; if (lam) b.setAttribute("aria-pressed", a === i); box.append(b); }); card.append(box);
   }
   let go;
   if (q.d) {
@@ -234,10 +236,53 @@ function renderQ(q, card, no) {
   const act = el("div", "act");
   if (q.k) { const cur = Array.isArray(a) ? a : (S.a[q.id] = q.k.flatMap(t => t.n.map(() => ""))), ks = el("div", "ks"); let j = 0; q.k.forEach(t => { const r = el("div", "kr", `<span>${t.l}</span>`), f = el("div", "kf"); if (t.n.length > 1) f.append("("); t.n.forEach((_, c) => { const i = j++, o = el("input"); o.inputMode = banphim(); o.autocomplete = "off"; o.value = cur[i]; o.setAttribute("aria-label", t.l + (t.n.length > 1 ? ", " + ["hoành độ", "tung độ", "cao độ"][c] : "")); o.oninput = () => { cur[i] = o.value; save(); go.disabled = cur.some(v => isNaN(num(v))); }; if (c) f.append(";"); f.append(o); }); if (t.n.length > 1) f.append(")"); if (t.u) f.append(" " + t.u); r.append(f); ks.append(r); }); act.append(ks); }
   if (q.n != null) { const i = el("input"); i.id = "in-" + q.id; i.inputMode = banphim(); i.autocomplete = "off"; i.placeholder = "Đáp số"; i.setAttribute("aria-label", "Đáp số câu " + no); i.value = a ?? ""; i.oninput = () => { S.a[q.id] = i.value; save(); go.disabled = isNaN(num(i.value)); }; i.onkeydown = e => { if (e.key === "Enter" && !go.disabled) go.click(); }; act.append(i); if (q.u) act.append(el("span", "", q.u)); }
-  if (!q.o) { go = el("button", "btn", "Chấm câu này"); go.disabled = q.d ? S.a[q.id].includes(null) : q.k ? S.a[q.id].some(v => isNaN(num(v))) : isNaN(num(a)); go.onclick = () => finish("ok"); act.append(go); }
+  if (!q.o) { go = el("button", "btn", "Chấm câu này"); go.disabled = q.d ? S.a[q.id].includes(null) : q.k ? S.a[q.id].some(v => isNaN(num(v))) : isNaN(num(a)); go.onclick = () => finish("ok"); if (!lam) act.append(go); }
   if (q.hint) { const h = el("button", "btn ghost", "Gợi ý"); h.onclick = () => { h.remove(); act.after(math(el("p", "hint", "<b>Gợi ý.</b> " + q.hint))); }; act.append(h); }
   const sk = el("button", "link", "Chưa làm được, xem lời giải"); sk.onclick = () => finish("skip"); act.append(sk); card.append(act);
+  if (lam) {
+    sk.onclick = () => { if (S.done[q.id] === "skip") delete S.done[q.id]; else { S.done[q.id] = "skip"; if (q.o) delete S.a[q.id]; } nbGhi(q, card, 1); };
+    card.addEventListener("click", e => { if (e.target.closest(".seg")) nbGhi(q, card); }); card.addEventListener("input", () => nbGhi(q, card)); nbHien(q, card);
+  }
   if (done) { lock(q, card); const b = el("button", "btn ghost reopen", "Xem lời giải"); b.style.marginTop = "14px"; b.onclick = () => { b.remove(); openSol(q, card); }; card.append(b); }
+}
+/* ============ Đề đang giao: ghi câu trả lời, không chấm, nộp một lần ============ */
+const nbDu = q => { const a = S.a[q.id]; return q.o ? a != null : q.d ? !a.includes(null) : q.k ? a.every(v => !isNaN(num(v))) : !isNaN(num(a)); };
+function nbGhi(q, card, bo) {
+  if (!bo || S.done[q.id] !== "skip") { if (nbDu(q)) S.done[q.id] = "ok"; else delete S.done[q.id]; }
+  save(); nbHien(q, card); tally();
+}
+function nbHien(q, card) {
+  const s = S.done[q.id], r = $(".res", card); r.className = "res" + (s === "skip" ? " half" : ""); r.textContent = s === "skip" ? "Bỏ qua, 0 điểm" : s ? "Đã trả lời" : "";
+  card.querySelectorAll(".opt").forEach((b, i) => b.setAttribute("aria-pressed", S.a[q.id] === i)); $(".act .link", card).textContent = s === "skip" ? "Làm câu này" : "Bỏ qua câu này";
+}
+function nbTong() { let tot = 0; const by = { I: 0, II: 0, III: 0, IV: 0 }; for (const q of Q) { const p = points(q); tot += p; by[part(q)] += p; } return [tot, by]; }
+const nbBang = by => `<table>${PARTS.map(([p, , , m]) => `<tr><th>Phần ${p}</th><td>${fmt(by[p], 2)} / ${m}</td></tr>`).join("")}</table>`;
+function nbTally() {
+  let n = 0; for (const q of Q) { const s = S.done[q.id]; if (s) n++; $("#chip-" + q.id).className = "chip" + (s === "skip" ? " half" : s ? " lam" : ""); }
+  $("#score").innerHTML = `${n} <small>/ ${Q.length} câu</small>`;
+  const e = $("#end"), con = Q.length - n; let f = $(".send", e);
+  if (!f) { e.innerHTML = "<h2>Nộp bài</h2>"; e.append(f = nbHop()); }
+  $("p", f).textContent = con ? `Còn ${con} câu chưa làm. Câu nào không làm được thì bấm "Bỏ qua câu này".` : "Em đã làm đủ các câu. Xem lại cho kỹ rồi nộp, chỉ nộp được một lần."; $("button", f).disabled = con > 0;
+}
+function nbHop() {
+  const f = el("form", "send", '<p></p><label>Họ và tên<input id="hs-ten" maxlength="60" autocomplete="name" required></label><label>Lớp<input id="hs-lop" maxlength="20" autocomplete="off" required></label><button class="btn">Nộp bài</button><p class="msg" role="status"></p>');
+  const [ten, lop] = f.querySelectorAll("input"), b = $("button", f), msg = $(".msg", f); let arm = 0; ten.value = HS.ten; lop.value = HS.lop;
+  ten.oninput = lop.oninput = () => nbTen(ten.value, lop.value);
+  f.onsubmit = async e => {
+    e.preventDefault(); if (!ten.value.trim() || !lop.value.trim()) { msg.textContent = "Em điền đủ họ tên và lớp nhé."; return; }
+    if (!arm) { arm = 1; b.textContent = "Bấm lần nữa để nộp"; setTimeout(() => { arm = 0; if (!b.disabled) b.textContent = "Nộp bài"; }, 5000); return; }
+    b.disabled = true; msg.textContent = "Đang nộp..."; await layGio(); if (bayGio() >= nbTT.han) return nbBatDau();
+    try { await nbGui(ten.value, lop.value, ...nbTong()); S.nop = ngayGio(bayGio()); save(); nbBatDau(); scrollTo(0, 0); }
+    catch (x) { b.disabled = false; b.textContent = "Nộp bài"; msg.textContent = "Chưa nộp được. Em kiểm tra mạng rồi bấm Nộp bài lần nữa."; }
+  };
+  return f;
+}
+/* đã nộp mà chưa hết hạn, hoặc hết hạn mà chưa nộp: không hiện câu hỏi */
+function nbChan() {
+  models.forEach(m => { if (m !== hero) { m.stop(); m.ro.disconnect(); models.delete(m); } });
+  $("#exam").innerHTML = $("#chips").innerHTML = ""; const e = $("#end");
+  if (nbTT.cd === "nop") { const [t, by] = nbTong(); $("#score").innerHTML = `${fmt(t, 2)} <small>/ 10 điểm</small>`; e.innerHTML = `<h2>Em được ${fmt(t, 2)} điểm</h2>${nbBang(by)}<p>Đã nộp lúc ${S.nop}. Lời giải từng câu và bài giải PDF mở lúc ${nbTT.hanChu}, em quay lại trang này bằng đúng máy này để xem.</p>`; }
+  else { $("#score").textContent = "Đã khóa"; e.innerHTML = `<h2>Đề này đã hết hạn nộp</h2><p>Hạn nộp là ${nbTT.hanChu}. Đề mở lại lúc ${nbTT.moChu}, khi đó em làm được và xem lời giải ngay.</p>`; }
 }
 function lock(q, card) {
   const a = S.a[q.id], pt = points(q), r = $(".res", card), skip = S.done[q.id] === "skip", full = pt === tran(q);
@@ -265,28 +310,34 @@ function taiGiai(n) {
   return b;
 }
 function tally() {
+  if (nbTT.cd === "lam") return nbTally();
   let tot = 0, n = 0; const by = { I: 0, II: 0, III: 0, IV: 0 };
   for (const q of Q) { const c = $("#chip-" + q.id), pt = points(q); c.className = "chip"; if (S.done[q.id]) { n++; tot += pt; by[part(q)] += pt; c.classList.add(pt === tran(q) ? "ok" : pt ? "half" : "no"); } }
   $("#score").innerHTML = `${fmt(tot, 2)} <small>/ 10 điểm</small>`;
   const e = $("#end"); e.innerHTML = `<h2>${n === Q.length ? "Kết quả: " + fmt(tot, 2) + " điểm" : "Em đã làm " + n + " trên " + Q.length + " câu"}</h2><table>${PARTS.map(([p, , , m]) => `<tr><th>Phần ${p}</th><td>${fmt(by[p], 2)} / ${m}</td></tr>`).join("")}</table>`;
+  if (nbTT.cd === "xem") { e.append(el("p", "", `Đã nộp lúc ${S.nop}. Bấm "Xem lời giải" ở từng câu.`), taiGiai(n)); return; }
   const b = el("button", "btn ghost", "Làm lại từ đầu"); let arm; b.onclick = () => { if (!arm) { arm = 1; b.textContent = "Bấm lần nữa để xóa bài làm"; setTimeout(() => { arm = 0; b.textContent = "Làm lại từ đầu"; }, 4000); return; } S = { a: {}, done: {} }; save(); build(); scrollTo(0, 0); }; e.append(b);
   e.append(taiGiai(n)); if (window.LINK_THU_DIEM) e.append(sendBox(n, tot, by));
 }
 /* ============ Nộp điểm về bảng của thầy ============ */
 let HS = { ten: "", lop: "" };
 try { HS = { ...HS, ...JSON.parse(localStorage.getItem("hs-thong-tin")) }; } catch (e) { }
+const nbTen = (ten, lop) => { HS = { ten, lop }; try { localStorage.setItem("hs-thong-tin", JSON.stringify(HS)); } catch (e) { } };
+async function nbGui(ten, lop, tot, by) {
+  const d = { ten: ten.trim(), lop: lop.trim().replace(/^(?=\d+\s*[\/.\-]\s*\d+$)/, "Lớp "), de: DE, tong: tot.toFixed(2), p1: by.I.toFixed(2), p2: by.II.toFixed(2), p3: (by.III + by.IV).toFixed(2), lam: Q.filter(q => S.done[q.id] === "ok").length, xem: Q.filter(q => S.done[q.id] === "skip").length, sai: Q.filter(q => points(q) < tran(q)).map(q => part(q) + "." + q.id.slice(part(q).length)).join(", "), han: nbTT.han || "", mo: nbTT.mo || "" };
+  const k = await (await fetch(window.LINK_THU_DIEM, { method: "POST", body: new URLSearchParams(d) })).json(); if (!k.ok) throw 0;
+}
 function sendBox(n, tot, by) {
   const f = el("form", "send", '<h3>Nộp điểm cho thầy</h3><p></p><label>Họ và tên<input id="hs-ten" maxlength="60" autocomplete="name" required></label><label>Lớp<input id="hs-lop" maxlength="20" autocomplete="off" required></label><button class="btn">Nộp điểm</button><p class="msg" role="status"></p>');
   const [ten, lop] = f.querySelectorAll("input"), b = $("button", f), msg = $(".msg", f), du = n === Q.length;
   $("p", f).textContent = du ? "Thầy sẽ nhận họ tên, lớp, điểm và những câu em chưa đạt điểm tối đa." : `Em cần làm đủ ${Q.length} câu rồi mới nộp được, còn ${Q.length - n} câu.`;
   ten.value = HS.ten; lop.value = HS.lop; b.disabled = !du || !!S.sent; if (S.sent) msg.textContent = "Đã nộp lúc " + S.sent + ".";
-  ten.oninput = lop.oninput = () => { HS = { ten: ten.value, lop: lop.value }; try { localStorage.setItem("hs-thong-tin", JSON.stringify(HS)); } catch (e) { } };
+  ten.oninput = lop.oninput = () => nbTen(ten.value, lop.value);
   f.onsubmit = async e => {
     e.preventDefault(); if (!ten.value.trim() || !lop.value.trim()) { msg.textContent = "Em điền đủ họ tên và lớp nhé."; return; }
     b.disabled = true; msg.textContent = "Đang nộp...";
-    const d = { ten: ten.value.trim(), lop: lop.value.trim().replace(/^(?=\d+\s*[\/.\-]\s*\d+$)/, "Lớp "), de: DE, tong: tot.toFixed(2), p1: by.I.toFixed(2), p2: by.II.toFixed(2), p3: (by.III + by.IV).toFixed(2), lam: Q.filter(q => S.done[q.id] === "ok").length, xem: Q.filter(q => S.done[q.id] === "skip").length, sai: Q.filter(q => points(q) < tran(q)).map(q => part(q) + "." + q.id.slice(part(q).length)).join(", ") };
     try {
-      const k = await (await fetch(window.LINK_THU_DIEM, { method: "POST", body: new URLSearchParams(d) })).json(); if (!k.ok) throw 0;
+      await nbGui(ten.value, lop.value, tot, by);
       S.sent = new Date().toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" }); save(); msg.textContent = "Đã nộp. Thầy đã nhận được điểm của em.";
     } catch (x) { b.disabled = false; msg.textContent = "Chưa nộp được. Em kiểm tra mạng rồi bấm Nộp điểm lần nữa."; }
   };
@@ -299,7 +350,21 @@ async function dien(loop) {
   new IntersectionObserver(e => vis = e[0].isIntersecting).observe(hero.root); hero.root.addEventListener("pointerdown", () => held = true); await nap(900);
   for (const to of loop) { if (held || !vis) break; await Promise.race([hero.tween(to, 2600), nap(3200)]); await nap(700); }
 }
-function chay(def, loop) {
-  try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.a && o.done) S = o; } catch (e) { }
-  hero = new Model($("#heroStage"), def); dien(loop); build(); document.fonts?.ready.then(redraw);
+async function chay(def, loop) {
+  hero = new Model($("#heroStage"), def); dien(loop); document.fonts?.ready.then(redraw);
+  if (window.HAN_NOP?.[KEY]) { $("#exam").innerHTML = "<p>Đang tải đề...</p>"; await layGio(); }
+  nbBatDau();
+}
+let nbHen;
+function nbBatDau() {
+  nbTT = window.trangThai ? trangThai(KEY) : { cd: "mo" }; S = { a: {}, done: {} };
+  const doc = k => { try { const o = JSON.parse(localStorage.getItem(k)); return o && o.a && o.done ? o : null; } catch (e) { return null; } };
+  const g = doc(KEY + "-giao"), cu = doc(KEY);
+  if (nbTT.cd !== "mo") S = g || S;
+  else if (g && !g.chuyen) { S = cu && !g.nop ? cu : { a: g.a, done: g.done, sent: g.nop }; try { localStorage.setItem(KEY + "-giao", JSON.stringify({ ...g, chuyen: 1 })); } catch (e) { } save(); }
+  else S = cu || S;
+  const gt = $(".hero p:not(.src)"); gt.dataset.goc ??= gt.textContent;
+  gt.textContent = { mo: gt.dataset.goc, lam: `Hạn nộp ${nbTT.hanChu}. Em làm hết các câu rồi bấm Nộp bài ở cuối trang, chỉ nộp được một lần. Nộp xong biết điểm ngay, lời giải mở sau hạn nộp.`, nop: "Em đã nộp bài đề này.", xem: "Đã hết hạn nộp. Em đã nộp bài nên xem được lời giải từng câu.", khoa: "Đề đang khóa." }[nbTT.cd];
+  $("#end").innerHTML = ""; nbTT.cd === "nop" || nbTT.cd === "khoa" ? nbChan() : build();
+  clearTimeout(nbHen); const con = nbTT.cd === "mo" ? 0 : (bayGio() < nbTT.han ? nbTT.han : nbTT.mo) - bayGio(); if (con > 0 && con < 2e9) nbHen = setTimeout(nbBatDau, con + 500);
 }
