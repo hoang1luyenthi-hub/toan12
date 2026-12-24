@@ -257,13 +257,20 @@ function openSol(q, card) {
   if (M[q.m].ctl) { const e = el("div", "explore", "<h4>Tự khám phá</h4>"); box.append(e); md.controls(e); }
   const dt = el("details", "", "<summary>Xem cả lời giải một lượt</summary>"); dt.append(list(), el("p", "ans", ansT)); box.append(dt);
 }
+/* file bài giải trên Drive, theo KEY của từng đề; nút tải chỉ hiện khi đã làm hết các câu */
+const GIAI = { "hcm2601-v1": "19Yb1txFDibjiOJkEwr8JmsHCcP1nqyQi", "hn1205-v1": "1rNXU22viEvDk48H1GoGdVLni4zPzSNHH", "qn0101-v1": "15lCPZKcyk1LFOmVUVtVrEGBPniilNnF9", "dn1202-v1": "1-hs40jwokCvtNe-YZskvn_RK2LhjAQ-M", "ls255-v1": "1QYScCC0qbbNk8xZ6AUACh9zYtJbbR9bF", "tn204-v1": "1W9CTz-XEvZ_fBsGCosg2g_KnCpO2OV7T", "ht2026-v1": "14s1nXhxw3QrbuGwX6P-q7ResfLHR-tyU", "kh1201-v1": "18HRzuRF_sUBPnrzoTw6oVjOCUFU_EZrv", "pt1203-v1": "1G3FYd-6xWXIOfSehM8qgvuopOLIFa9Xx" };
+function taiGiai(n) {
+  const id = GIAI[KEY], con = Q.length - n, b = el("div", "tai"); if (!id) return b;
+  b.innerHTML = con ? `<h3>Bài giải PDF</h3><p>Làm đủ ${Q.length} câu thì tải được, còn ${con} câu.</p>` : `<h3>Bài giải PDF</h3><p>Em đã làm đủ ${Q.length} câu, tải bài giải cả đề về xem lại nhé.</p><a class="btn" href="https://drive.google.com/uc?export=download&id=${id}">Tải bài giải</a>`;
+  return b;
+}
 function tally() {
   let tot = 0, n = 0; const by = { I: 0, II: 0, III: 0, IV: 0 };
   for (const q of Q) { const c = $("#chip-" + q.id), pt = points(q); c.className = "chip"; if (S.done[q.id]) { n++; tot += pt; by[part(q)] += pt; c.classList.add(pt === tran(q) ? "ok" : pt ? "half" : "no"); } }
   $("#score").innerHTML = `${fmt(tot, 2)} <small>/ 10 điểm</small>`;
   const e = $("#end"); e.innerHTML = `<h2>${n === Q.length ? "Kết quả: " + fmt(tot, 2) + " điểm" : "Em đã làm " + n + " trên " + Q.length + " câu"}</h2><table>${PARTS.map(([p, , , m]) => `<tr><th>Phần ${p}</th><td>${fmt(by[p], 2)} / ${m}</td></tr>`).join("")}</table>`;
   const b = el("button", "btn ghost", "Làm lại từ đầu"); let arm; b.onclick = () => { if (!arm) { arm = 1; b.textContent = "Bấm lần nữa để xóa bài làm"; setTimeout(() => { arm = 0; b.textContent = "Làm lại từ đầu"; }, 4000); return; } S = { a: {}, done: {} }; save(); build(); scrollTo(0, 0); }; e.append(b);
-  if (window.LINK_THU_DIEM) e.append(sendBox(n, tot, by));
+  e.append(taiGiai(n)); if (window.LINK_THU_DIEM) e.append(sendBox(n, tot, by));
 }
 /* ============ Nộp điểm về bảng của thầy ============ */
 let HS = { ten: "", lop: "" };
