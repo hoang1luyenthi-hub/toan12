@@ -21,7 +21,6 @@ button{cursor:pointer}
 .chips i{flex:none;font:700 12px/30px var(--disp);color:var(--mut);padding:0 3px 0 6px}
 .chip{flex:none;min-width:30px;height:30px;padding:0 5px;border-radius:6px;border:1px solid var(--line);background:none;font:600 13px/1 var(--body);font-variant-numeric:tabular-nums}
 .chip.ok{background:var(--good);border-color:var(--good);color:var(--on)}
-.chip.lam{background:var(--accent);border-color:var(--accent);color:var(--on)}
 .chip.no{background:var(--bad);border-color:var(--bad);color:var(--on)}
 .chip.half{border:2px solid var(--k1);color:var(--k1)}
 /* mở đầu */
@@ -29,6 +28,7 @@ button{cursor:pointer}
 .hero p{margin:0;max-width:60ch}
 h1{font:800 clamp(30px,7.5vw,46px)/1.08 var(--disp);letter-spacing:-.02em;margin:6px 0 12px;text-wrap:balance}
 .hero .src{color:var(--mut);font-size:14px}
+.hero .han{margin-top:10px;font-weight:600;color:var(--k1)}
 .src a{color:var(--accent);font-weight:600}
 .tai{border-top:1px solid var(--line);margin-top:18px;padding-top:16px;display:grid;gap:10px;justify-items:start}
 .tai h3{font:800 18px/1.3 var(--disp);margin:0}
@@ -64,7 +64,6 @@ th{font-weight:600;text-align:left}
 .opt b{font-family:var(--disp)}
 button:not(:disabled).opt:hover{border-color:var(--accent)}
 .opt:disabled{cursor:default;color:inherit}
-.opt[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:var(--on)}
 .opt.ok{border-color:var(--good);box-shadow:inset 0 0 0 1px var(--good)}.opt.ok b{color:var(--good)}
 .opt.no{border-color:var(--bad)}.opt.no b{color:var(--bad)}
 .ds{list-style:none;margin:10px 0 0;padding:0}
