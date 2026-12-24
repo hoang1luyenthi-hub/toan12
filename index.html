@@ -6,19 +6,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap">
 <style>
-/* Bố cục: đề tương tác nổi bật ở trên, danh sách PDF bên dưới */
+/* Bố cục: danh sách đề, mỗi đề một nút Làm bài và hai liên kết PDF */
 :root{
-  --bg:#eef3f4; --sheet:#ffffff; --ink:#13262f; --mut:#566b75; --line:#cfdadd; --stage:#f7fafa;
+  --bg:#ffffff; --sheet:#ffffff; --ink:#13262f; --mut:#566b75; --line:#cfdadd; --stage:#ffffff;
   --k1:#d1480f; --k2:#0a6aa8; --k3:#15803d; --good:#15803d; --bad:#c02636; --accent:#0b5563; --on:#ffffff;
   --disp:"Bricolage Grotesque","Be Vietnam Pro",system-ui,sans-serif; --body:"Be Vietnam Pro",system-ui,"Segoe UI",sans-serif;
-  color-scheme:light;
+  color-scheme:only light;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0d181d; --sheet:#14232a; --ink:#e6eff1; --mut:#9bb0b8; --line:#2b3f48; --stage:#0f1c22;
-  --k1:#ff8a4c; --k2:#62b5f0; --k3:#5fd08a; --good:#5fd08a; --bad:#ff7b86; --accent:#7fd0dc; --on:#0d181d; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#0d181d; --sheet:#14232a; --ink:#e6eff1; --mut:#9bb0b8; --line:#2b3f48; --stage:#0f1c22;
-  --k1:#ff8a4c; --k2:#62b5f0; --k3:#5fd08a; --good:#5fd08a; --bad:#ff7b86; --accent:#7fd0dc; --on:#0d181d; color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--body)}
 main{max-width:680px;margin:0 auto;padding:36px 16px 60px}
@@ -26,27 +20,25 @@ h1{font:800 clamp(30px,8vw,44px)/1.1 var(--disp);letter-spacing:-.02em;margin:0 
 h2{font:800 21px/1.3 var(--disp);margin:36px 0 4px}
 h3{font:800 19px/1.3 var(--disp);margin:0}
 p{margin:0} li p,.mut{color:var(--mut);font-size:14.5px}
-.big{display:grid;gap:12px;background:var(--sheet);border:1px solid var(--line);border-left:6px solid var(--k1);border-radius:10px;padding:20px 18px;margin-top:24px}
-.big h3{font-size:25px}
-.go{justify-self:start;background:var(--accent);color:var(--on);font-weight:600;text-decoration:none;padding:12px 20px;border-radius:8px}
-ul{list-style:none;margin:8px 0 0;padding:0}
-li{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;justify-content:space-between;padding:14px 0;border-top:1px solid var(--line)}
-.lk{display:flex;gap:20px} .lk a{color:var(--accent);font-weight:600;padding:8px 0}
+ul{list-style:none;margin:26px 0 0;padding:0}
+li{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:18px 0;border-top:1px solid var(--line)}
+li:last-child{border-bottom:1px solid var(--line)}
+h3{font-size:22px}
+.go{flex:none;background:var(--accent);color:var(--on);font-weight:600;text-decoration:none;padding:12px 20px;border-radius:8px}
+li .lk{display:flex;gap:20px} .lk a{color:var(--accent);font-weight:600;padding:8px 0}
 :focus-visible{outline:3px solid var(--k2);outline-offset:3px}
 </style>
 </head>
 <body>
 <main>
 <h1>Đề cuối kì I Toán 12</h1>
-<p>Đề của các Sở GD&amp;ĐT, năm học 2026–2027. Em làm đề trước trong 90 phút, xong rồi mới xem lời giải.</p>
-<section class="big"><h3>Hà Nội</h3><p>Mã đề 1205, thi 18/12/2026. Làm ngay trên máy, chấm điểm từng câu, lời giải có mô hình xoay được.</p><a class="go" href="ha-noi-1205/">Làm bài</a></section>
-<h2>Đề PDF</h2>
-<p class="mut">Tải về để in hoặc làm trên giấy.</p>
+<p>Đề của các Sở GD&amp;ĐT, năm học 2026–2027. Bấm Làm bài để làm ngay trên máy: chấm điểm từng câu, lời giải từng bước, câu khó có mô hình xoay được. Muốn làm trên giấy thì tải đề PDF.</p>
 <ul>
-<li><div><h3>TP. Hồ Chí Minh</h3><p>Mã đề 2601, thi 22/12/2026</p></div><div class="lk"><a href="https://drive.google.com/uc?export=download&id=1DSnJTJcpDN6RJ1ZbFzx--XsI-BVAWMY_">Tải đề</a><a href="https://drive.google.com/uc?export=download&id=19Yb1txFDibjiOJkEwr8JmsHCcP1nqyQi">Tải bài giải</a></div></li>
-<li><div><h3>Quảng Ninh</h3><p>Mã đề 0101, thi 17/12/2026</p></div><div class="lk"><a href="https://drive.google.com/uc?export=download&id=1pjJAJK1fcee2VJt-kMhaKXwvhOmC5-Z6">Tải đề</a><a href="https://drive.google.com/uc?export=download&id=15lCPZKcyk1LFOmVUVtVrEGBPniilNnF9">Tải bài giải</a></div></li>
-<li><div><h3>Đồng Nai</h3><p>Mã đề 1202</p></div><div class="lk"><a href="https://drive.google.com/uc?export=download&id=13wQ2Nj6KXijMHxlfYP-obl2VRNm3_CBG">Tải đề</a><a href="https://drive.google.com/uc?export=download&id=1-hs40jwokCvtNe-YZskvn_RK2LhjAQ-M">Tải bài giải</a></div></li>
-<li><div><h3>Lạng Sơn</h3><p>Mã đề 255</p></div><div class="lk"><a href="https://drive.google.com/uc?export=download&id=1TUpAWVwBI-moLvqUdzQiqUkR6SzlMW-q">Tải đề</a><a href="https://drive.google.com/uc?export=download&id=1QYScCC0qbbNk8xZ6AUACh9zYtJbbR9bF">Tải bài giải</a></div></li>
+<li><div><h3>TP. Hồ Chí Minh</h3><p>Mã đề 2601, thi 22/12/2026</p><p class="lk"><a href="https://drive.google.com/uc?export=download&amp;id=1DSnJTJcpDN6RJ1ZbFzx--XsI-BVAWMY_">Tải đề</a><a href="https://drive.google.com/uc?export=download&amp;id=19Yb1txFDibjiOJkEwr8JmsHCcP1nqyQi">Tải bài giải</a></p></div><a class="go" href="tp-hcm-2601/" aria-label="Làm bài đề TP. Hồ Chí Minh">Làm bài</a></li>
+<li><div><h3>Hà Nội</h3><p>Mã đề 1205, thi 18/12/2026</p><p class="lk"><a href="https://drive.google.com/uc?export=download&amp;id=1JJsrjbx3Ly9EyMWV3oUKHz4iuPLsTJRh">Tải đề</a><a href="https://drive.google.com/uc?export=download&amp;id=1rNXU22viEvDk48H1GoGdVLni4zPzSNHH">Tải bài giải</a></p></div><a class="go" href="ha-noi-1205/" aria-label="Làm bài đề Hà Nội">Làm bài</a></li>
+<li><div><h3>Quảng Ninh</h3><p>Mã đề 0101, thi 17/12/2026</p><p class="lk"><a href="https://drive.google.com/uc?export=download&amp;id=1pjJAJK1fcee2VJt-kMhaKXwvhOmC5-Z6">Tải đề</a><a href="https://drive.google.com/uc?export=download&amp;id=15lCPZKcyk1LFOmVUVtVrEGBPniilNnF9">Tải bài giải</a></p></div><a class="go" href="quang-ninh-0101/" aria-label="Làm bài đề Quảng Ninh">Làm bài</a></li>
+<li><div><h3>Đồng Nai</h3><p>Mã đề 1202</p><p class="lk"><a href="https://drive.google.com/uc?export=download&amp;id=13wQ2Nj6KXijMHxlfYP-obl2VRNm3_CBG">Tải đề</a><a href="https://drive.google.com/uc?export=download&amp;id=1-hs40jwokCvtNe-YZskvn_RK2LhjAQ-M">Tải bài giải</a></p></div><a class="go" href="dong-nai-1202/" aria-label="Làm bài đề Đồng Nai">Làm bài</a></li>
+<li><div><h3>Lạng Sơn</h3><p>Mã đề 255</p><p class="lk"><a href="https://drive.google.com/uc?export=download&amp;id=1TUpAWVwBI-moLvqUdzQiqUkR6SzlMW-q">Tải đề</a><a href="https://drive.google.com/uc?export=download&amp;id=1QYScCC0qbbNk8xZ6AUACh9zYtJbbR9bF">Tải bài giải</a></p></div><a class="go" href="lang-son-255/" aria-label="Làm bài đề Lạng Sơn">Làm bài</a></li>
 </ul>
 </main>
 </body>
