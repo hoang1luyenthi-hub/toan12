@@ -70,7 +70,13 @@ button:not(:disabled).opt:hover{border-color:var(--accent)}
 .seg.ok button[aria-pressed=true]{background:var(--good);border-color:var(--good)}
 .seg.no button[aria-pressed=true]{background:var(--bad);border-color:var(--bad)}
 .act{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:14px}
+.ks{flex-basis:100%;display:grid;gap:12px}
+.kr{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.kr>span{flex:0 1 190px}
+.kf{display:flex;align-items:center;gap:6px}
 .act input{width:130px;height:46px;border:1.5px solid var(--line);border-radius:8px;background:var(--stage);padding:0 12px;font-size:18px;font-weight:600}
+.act .kf input{width:72px;padding:0 6px;text-align:center}
+.act input.ok{border-color:var(--good);color:var(--good)}.act input.no{border-color:var(--bad);color:var(--bad)}
 .btn{min-height:46px;padding:0 18px;border-radius:8px;border:1.5px solid var(--accent);background:var(--accent);color:var(--on);font-weight:600}
 .btn:disabled{opacity:.4;cursor:default}
 .btn.ghost{background:none;color:var(--accent)}

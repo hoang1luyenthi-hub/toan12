@@ -161,10 +161,10 @@ const tiep = (g, x, y, k, L = 36, o = {}) => { const a = (g.X(1) - g.X(0)), b = 
 const khung = (g, ox, oy, xn, yn, xt = [], yt = [], d = 0) => { const [, b, , t] = g.w; g.s2(ox, oy, b, oy, { c: "mut", w: 1.2, arrow: 1 }); g.s2(ox, oy, ox, t, { c: "mut", w: 1.2, arrow: 1 }); g.t2(b, oy, xn, -6, -13, { c: "mut" }); g.t2(ox, t, yn, 9, 8, { c: "mut", align: "left" }); for (const x of xt) g.t2(x, oy, fmt(x, d), 0, 13, { c: "mut", f: "ui" }); for (const y of yt) g.t2(ox, y, fmt(y, d), -6, 0, { c: "mut", f: "ui", align: "right" }); };
 /* đường cong trơn đi qua các điểm cực trị cho trước */
 const cong = P => x => { let i = 0; while (i < P.length - 2 && x > P[i + 1][0]) i++; const [a, u] = P[i], [b, v] = P[i + 1], t = clamp((x - a) / (b - a), 0, 1), e = i === 0 ? Math.sin(t * Math.PI / 2) : i === P.length - 2 ? 1 - Math.cos(t * Math.PI / 2) : (1 - Math.cos(t * Math.PI)) / 2; return u + (v - u) * e; };
-/* bảng biến thiên: x = các mốc, s = dấu xen kẽ, y = [giá trị, 1 trên / 0 dưới] */
+/* bảng biến thiên: x = các mốc, s = dấu xen kẽ, y = [giá trị, 1 trên / 0 dưới]; chỗ hàm số không xác định ghi [trái, 1/0, phải, 1/0]; bỏ y thì chỉ vẽ bảng xét dấu */
 let bid = 0;
-const bbt = (x, s, y, fx = "f(x)", dx = "f′(x)") => { const id = "mt" + ++bid, n = x.length, X = i => 90 + i * 354 / (n - 1), t = (a, b, v, e = "") => `<text x="${a}" y="${b}"${e}>${v}</text>`, it = ' font-style="italic"';
-  return `<svg class="bbt" viewBox="0 0 470 172" role="img" aria-label="Bảng biến thiên: ${x.map((v, i) => `x = ${v} thì y = ${y[i][0]}`).join("; ")}" fill="none" stroke="currentColor" stroke-width="1.2" font-family="Cambria,'Times New Roman',serif" font-size="17"><path d="M1 1H469V171H1ZM1 34H469M1 68H469M62 1V171"/><defs><marker id="${id}" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="currentColor" stroke="none"/></marker></defs><g marker-end="url(#${id})">${y.slice(1).map((v, i) => `<path d="M${X(i) + 24} ${y[i][1] ? 92 : 148}L${X(i + 1) - 24} ${v[1] ? 92 : 148}"/>`).join("")}</g><g fill="currentColor" stroke="none" text-anchor="middle">${t(31, 23, "x", it)}${t(31, 57, dx, it)}${t(31, 125, fx, it)}${x.map((v, i) => t(X(i), 23, v) + (i && i < n - 1 ? t(X(i), 57, "0") : "") + t(X(i), y[i][1] ? 90 : 160, y[i][0])).join("")}${s.map((v, i) => t((X(i) + X(i + 1)) / 2, 57, v)).join("")}</g></svg>`; };
+const bbt = (x, s, y, fx = "f(x)", dx = "f′(x)") => { const id = "mt" + ++bid, n = x.length, H = y ? 171 : 68, X = i => 90 + i * 354 / (n - 1), gd = i => y && y[i].length > 2, ra = i => gd(i) ? y[i].slice(2) : y[i], Y = v => v[1] ? 92 : 148, t = (a, b, v, e = "") => `<text x="${a}" y="${b}"${e}>${v}</text>`, it = ' font-style="italic"';
+  return `<svg class="bbt" viewBox="0 0 470 ${H + 1}" role="img" aria-label="Bảng biến thiên: ${x.map((v, i) => y ? gd(i) ? `tại x = ${v} hàm số không xác định` : `x = ${v} thì y = ${y[i][0]}` : "x = " + v + (s[i] ? ", sau đó dấu " + s[i] : "")).join("; ")}" fill="none" stroke="currentColor" stroke-width="1.2" font-family="Cambria,'Times New Roman',serif" font-size="17"><path d="M1 1H469V${H}H1ZM1 34H469M1 68H469M62 1V${H}${x.map((_, i) => gd(i) ? `M${X(i) - 2} 34V${H}M${X(i) + 2} 34V${H}` : "").join("")}"/><defs><marker id="${id}" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="currentColor" stroke="none"/></marker></defs><g marker-end="url(#${id})">${(y || []).slice(1).map((v, i) => `<path d="M${X(i) + (gd(i) ? 38 : 24)} ${Y(ra(i))}L${X(i + 1) - (gd(i + 1) ? 38 : 24)} ${Y(v)}"/>`).join("")}</g><g fill="currentColor" stroke="none" text-anchor="middle">${t(31, 23, "x", it)}${t(31, 57, dx, it)}${y ? t(31, 125, fx, it) : ""}${x.map((v, i) => t(X(i), 23, v) + (i && i < n - 1 && !gd(i) ? t(X(i), 57, "0") : "") + (!y ? "" : gd(i) ? t(X(i) - 20, y[i][1] ? 90 : 160, y[i][0]) + t(X(i) + 20, y[i][3] ? 90 : 160, y[i][2]) : t(X(i), y[i][1] ? 90 : 160, y[i][0]))).join("")}${s.map((v, i) => t((X(i) + X(i + 1)) / 2, 57, v)).join("")}</g></svg>`; };
 
 /* mẫu số liệu ghép nhóm: d = { a: đầu mút trái, w: độ dài nhóm, n: tần số } */
 const cum = (d, x) => d.n.reduce((s, m, i) => s + m * clamp((x - d.a - i * d.w) / d.w, 0, 1), 0);
@@ -198,8 +198,14 @@ let PARTS = [["I", "Phần I. Chọn một phương án", "12 câu, mỗi câu 0
 let S = { a: {}, done: {} }, hero;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
 const part = q => q.id.match(/^[IV]+/)[0], maxP = { I: .25, II: 1, III: .5, IV: .5 };
-const num = s => { s = String(s ?? "").trim().replace(",", ".").replace("−", "-"); const ps = s.match(/^(-?\d+)\s*\/\s*(\d+)$/); if (ps) return ps[1] / ps[2]; return /^-?\d+(\.\d+)?$/.test(s) ? +s : NaN; };
-function points(q) { const a = S.a[q.id]; if (!S.done[q.id] || S.done[q.id] === "skip") return 0; if (q.o) return a === q.a ? .25 : 0; if (q.d) return [0, .1, .25, .5, 1][q.a.filter((v, i) => a[i] === v).length]; return num(a) === q.n ? .5 : 0; }
+const num = s => { s = String(s ?? "").replace(/\s+/g, "").replace(",", ".").replace(/[−–]/, "-"); const ps = s.match(/^(-?\d+)\s*\/\s*(\d+)$/); if (ps) return ps[1] / ps[2]; return /^-?\d+(\.\d+)?$/.test(s) ? +s : NaN; };
+/* điểm tối đa của một câu: đề đổi maxP.I, maxP.IV..., hoặc ghi q.diem; câu nhiều ô q.k = [{ l: nhãn, n: [các số], d: điểm, u: đơn vị }] */
+const tran = q => q.k ? q.k.reduce((s, t) => s + t.d, 0) : q.diem ?? maxP[part(q)];
+const trung = (v, n, e = 1e-9) => Math.abs(num(n >= 1000 ? String(v ?? "").replace(/\.(?=\d{3}$)/, "") : v) - n) <= e;
+const tungo = q => { let i = 0; const a = S.a[q.id] || []; return q.k.map(t => t.n.map(n => trung(a[i++], n))); };
+const banphim = () => Q.some(q => q.n < 0 || q.k?.some(t => t.n.some(v => v < 0))) ? "text" : "decimal";
+const dapso = q => q.k ? q.k.map(t => `${t.l}: ${t.n.length > 1 ? "(" + t.n.map(v => fmt(v, 4)).join("; ") + ")" : fmt(t.n[0], 4)}${t.u ? " " + t.u : ""}`).join("; ") : (q.ghi || fmt(q.n, 4)) + (q.u ? " " + q.u : "");
+function points(q) { const a = S.a[q.id]; if (!S.done[q.id] || S.done[q.id] === "skip") return 0; if (q.o) return a === q.a ? tran(q) : 0; if (q.k) return tungo(q).reduce((s, r, i) => s + (r.every(Boolean) ? q.k[i].d : 0), 0); if (q.d) return [0, .1, .25, .5, 1][q.a.filter((v, i) => a[i] === v).length]; return trung(a, q.n, q.eps) ? tran(q) : 0; }
 
 function build() {
   models.forEach(m => { if (m !== hero) { m.stop(); m.ro.disconnect(); models.delete(m); } });
@@ -226,22 +232,23 @@ function renderQ(q, card, no) {
     q.d.forEach((t, i) => { const li = el("li", "", `<div>${"abcd"[i]}) ${t}</div>`), sg = el("div", "seg"); sg.setAttribute("role", "group"); sg.setAttribute("aria-label", "Ý " + "abcd"[i]); [[1, "Đúng"], [0, "Sai"]].forEach(([v, n]) => { const b = el("button", "", n[0]); b.setAttribute("aria-label", n); b.title = n; b.setAttribute("aria-pressed", cur[i] === v); b.onclick = () => { cur[i] = v;[...sg.children].forEach((x, k) => x.setAttribute("aria-pressed", (k ? 0 : 1) === v)); save(); go.disabled = cur.includes(null); }; sg.append(b); }); li.append(sg); ul.append(math(li)); }); card.append(ul);
   }
   const act = el("div", "act");
-  if (q.n != null) { const i = el("input"); i.id = "in-" + q.id; i.inputMode = "decimal"; i.autocomplete = "off"; i.placeholder = "Đáp số"; i.setAttribute("aria-label", "Đáp số câu " + no); i.value = a ?? ""; i.oninput = () => { S.a[q.id] = i.value; save(); go.disabled = isNaN(num(i.value)); }; i.onkeydown = e => { if (e.key === "Enter" && !go.disabled) go.click(); }; act.append(i); if (q.u) act.append(el("span", "", q.u)); }
-  if (!q.o) { go = el("button", "btn", "Chấm câu này"); go.disabled = q.d ? S.a[q.id].includes(null) : isNaN(num(a)); go.onclick = () => finish("ok"); act.append(go); }
+  if (q.k) { const cur = Array.isArray(a) ? a : (S.a[q.id] = q.k.flatMap(t => t.n.map(() => ""))), ks = el("div", "ks"); let j = 0; q.k.forEach(t => { const r = el("div", "kr", `<span>${t.l}</span>`), f = el("div", "kf"); if (t.n.length > 1) f.append("("); t.n.forEach((_, c) => { const i = j++, o = el("input"); o.inputMode = banphim(); o.autocomplete = "off"; o.value = cur[i]; o.setAttribute("aria-label", t.l + (t.n.length > 1 ? ", " + ["hoành độ", "tung độ", "cao độ"][c] : "")); o.oninput = () => { cur[i] = o.value; save(); go.disabled = cur.some(v => isNaN(num(v))); }; if (c) f.append(";"); f.append(o); }); if (t.n.length > 1) f.append(")"); if (t.u) f.append(" " + t.u); r.append(f); ks.append(r); }); act.append(ks); }
+  if (q.n != null) { const i = el("input"); i.id = "in-" + q.id; i.inputMode = banphim(); i.autocomplete = "off"; i.placeholder = "Đáp số"; i.setAttribute("aria-label", "Đáp số câu " + no); i.value = a ?? ""; i.oninput = () => { S.a[q.id] = i.value; save(); go.disabled = isNaN(num(i.value)); }; i.onkeydown = e => { if (e.key === "Enter" && !go.disabled) go.click(); }; act.append(i); if (q.u) act.append(el("span", "", q.u)); }
+  if (!q.o) { go = el("button", "btn", "Chấm câu này"); go.disabled = q.d ? S.a[q.id].includes(null) : q.k ? S.a[q.id].some(v => isNaN(num(v))) : isNaN(num(a)); go.onclick = () => finish("ok"); act.append(go); }
   if (q.hint) { const h = el("button", "btn ghost", "Gợi ý"); h.onclick = () => { h.remove(); act.after(math(el("p", "hint", "<b>Gợi ý.</b> " + q.hint))); }; act.append(h); }
   const sk = el("button", "link", "Chưa làm được, xem lời giải"); sk.onclick = () => finish("skip"); act.append(sk); card.append(act);
   if (done) { lock(q, card); const b = el("button", "btn ghost reopen", "Xem lời giải"); b.style.marginTop = "14px"; b.onclick = () => { b.remove(); openSol(q, card); }; card.append(b); }
 }
 function lock(q, card) {
-  const a = S.a[q.id], pt = points(q), r = $(".res", card), skip = S.done[q.id] === "skip", full = pt === maxP[part(q)];
+  const a = S.a[q.id], pt = points(q), r = $(".res", card), skip = S.done[q.id] === "skip", full = pt === tran(q);
   r.className = "res " + (full ? "ok" : pt ? "half" : "no"); r.textContent = skip ? "Xem giải, 0 điểm" : full ? "Đúng, +" + fmt(pt, 2) : pt ? "+" + fmt(pt, 2) + " điểm" : "Chưa đúng";
   card.querySelectorAll(".opt").forEach((b, i) => { b.disabled = true; if (i === q.a) b.classList.add("ok"); else if (i === a && !skip) b.classList.add("no"); });
   card.querySelectorAll(".seg").forEach((s, i) => { [...s.children].forEach(b => b.disabled = true); if (a[i] != null) s.classList.add(a[i] === q.a[i] ? "ok" : "no"); });
-  const act = $(".act", card), inp = $("input", act); if (inp) { inp.disabled = true; act.querySelectorAll("button").forEach(b => b.remove()); } else act.remove(); $(".hint", card)?.remove();
+  const act = $(".act", card), inp = act.querySelectorAll("input"), dung = q.k ? tungo(q).flat() : []; if (inp.length) { inp.forEach((e, i) => { e.disabled = true; if (q.k && !skip) e.classList.add(dung[i] ? "ok" : "no"); }); act.querySelectorAll("button").forEach(b => b.remove()); } else act.remove(); $(".hint", card)?.remove();
 }
 function openSol(q, card) {
   const box = el("section", "sol", "<h3>Lời giải</h3>"); card.append(box);
-  const ansT = q.o ? `Đáp án: ${"ABCD"[q.a]}` : q.d ? "Đáp án: " + q.a.map((v, i) => "abcd"[i] + ") " + (v ? "Đúng" : "Sai")).join(", ") : `Đáp án: ${fmt(q.n, 4)}${q.u ? " " + q.u : ""}`;
+  const ansT = q.o ? `Đáp án: ${"ABCD"[q.a]}` : q.d ? "Đáp án: " + q.a.map((v, i) => "abcd"[i] + ") " + (v ? "Đúng" : "Sai")).join(", ") : "Đáp án: " + dapso(q);
   const list = () => { const u = el("ol", "all"); q.s.forEach(s => u.append(el("li", "", s.h))); return math(u); };
   if (!q.m) { box.append(list(), el("p", "ans", ansT)); return; }
   const md = new Model(box, M[q.m]), cap = el("div", "step"), nav = el("div", "nav"), prev = el("button", "btn ghost", "Trước"), next = el("button", "btn", "Tiếp"), dots = el("div", "dots"); let i = 0; cap.setAttribute("aria-live", "polite");
@@ -252,7 +259,7 @@ function openSol(q, card) {
 }
 function tally() {
   let tot = 0, n = 0; const by = { I: 0, II: 0, III: 0, IV: 0 };
-  for (const q of Q) { const c = $("#chip-" + q.id), pt = points(q); c.className = "chip"; if (S.done[q.id]) { n++; tot += pt; by[part(q)] += pt; c.classList.add(pt === maxP[part(q)] ? "ok" : pt ? "half" : "no"); } }
+  for (const q of Q) { const c = $("#chip-" + q.id), pt = points(q); c.className = "chip"; if (S.done[q.id]) { n++; tot += pt; by[part(q)] += pt; c.classList.add(pt === tran(q) ? "ok" : pt ? "half" : "no"); } }
   $("#score").innerHTML = `${fmt(tot, 2)} <small>/ 10 điểm</small>`;
   const e = $("#end"); e.innerHTML = `<h2>${n === Q.length ? "Kết quả: " + fmt(tot, 2) + " điểm" : "Em đã làm " + n + " trên " + Q.length + " câu"}</h2><table>${PARTS.map(([p, , , m]) => `<tr><th>Phần ${p}</th><td>${fmt(by[p], 2)} / ${m}</td></tr>`).join("")}</table>`;
   const b = el("button", "btn ghost", "Làm lại từ đầu"); let arm; b.onclick = () => { if (!arm) { arm = 1; b.textContent = "Bấm lần nữa để xóa bài làm"; setTimeout(() => { arm = 0; b.textContent = "Làm lại từ đầu"; }, 4000); return; } S = { a: {}, done: {} }; save(); build(); scrollTo(0, 0); }; e.append(b);
@@ -270,7 +277,7 @@ function sendBox(n, tot, by) {
   f.onsubmit = async e => {
     e.preventDefault(); if (!ten.value.trim() || !lop.value.trim()) { msg.textContent = "Em điền đủ họ tên và lớp nhé."; return; }
     b.disabled = true; msg.textContent = "Đang nộp...";
-    const d = { ten: ten.value.trim(), lop: lop.value.trim().replace(/^(?=\d+\s*[\/.\-]\s*\d+$)/, "Lớp "), de: DE, tong: tot.toFixed(2), p1: by.I.toFixed(2), p2: by.II.toFixed(2), p3: (by.III + by.IV).toFixed(2), lam: Q.filter(q => S.done[q.id] === "ok").length, xem: Q.filter(q => S.done[q.id] === "skip").length, sai: Q.filter(q => points(q) < maxP[part(q)]).map(q => part(q) + "." + q.id.slice(part(q).length)).join(", ") };
+    const d = { ten: ten.value.trim(), lop: lop.value.trim().replace(/^(?=\d+\s*[\/.\-]\s*\d+$)/, "Lớp "), de: DE, tong: tot.toFixed(2), p1: by.I.toFixed(2), p2: by.II.toFixed(2), p3: (by.III + by.IV).toFixed(2), lam: Q.filter(q => S.done[q.id] === "ok").length, xem: Q.filter(q => S.done[q.id] === "skip").length, sai: Q.filter(q => points(q) < tran(q)).map(q => part(q) + "." + q.id.slice(part(q).length)).join(", ") };
     try {
       const k = await (await fetch(window.LINK_THU_DIEM, { method: "POST", body: new URLSearchParams(d) })).json(); if (!k.ok) throw 0;
       S.sent = new Date().toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" }); save(); msg.textContent = "Đã nộp. Thầy đã nhận được điểm của em.";
