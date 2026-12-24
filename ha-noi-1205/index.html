@@ -566,7 +566,7 @@ function sendBox(n, tot, by) {
   f.onsubmit = async e => {
     e.preventDefault(); if (!ten.value.trim() || !lop.value.trim()) { msg.textContent = "Em điền đủ họ tên và lớp nhé."; return; }
     b.disabled = true; msg.textContent = "Đang nộp...";
-    const d = { ten: ten.value.trim(), lop: lop.value.trim(), de: DE, tong: tot.toFixed(2), p1: by.I.toFixed(2), p2: by.II.toFixed(2), p3: by.III.toFixed(2), lam: Q.filter(q => S.done[q.id] === "ok").length, xem: Q.filter(q => S.done[q.id] === "skip").length, sai: Q.filter(q => points(q) < maxP[part(q)]).map(q => part(q) + "." + q.id.slice(part(q).length)).join(", ") };
+    const d = { ten: ten.value.trim(), lop: lop.value.trim().replace(/^(?=\d+\s*[\/.\-]\s*\d+$)/, "Lớp "), de: DE, tong: tot.toFixed(2), p1: by.I.toFixed(2), p2: by.II.toFixed(2), p3: by.III.toFixed(2), lam: Q.filter(q => S.done[q.id] === "ok").length, xem: Q.filter(q => S.done[q.id] === "skip").length, sai: Q.filter(q => points(q) < maxP[part(q)]).map(q => part(q) + "." + q.id.slice(part(q).length)).join(", ") };
     try {
       const k = await (await fetch(window.LINK_THU_DIEM, { method: "POST", body: new URLSearchParams(d) })).json(); if (!k.ok) throw 0;
       S.sent = new Date().toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" }); save(); msg.textContent = "Đã nộp. Thầy đã nhận được điểm của em.";
