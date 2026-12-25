@@ -9,7 +9,8 @@ window.HAN_NOP = {
   "dn1202-v1": "2027-01-10T22:00", // Đồng Nai
   "ls255-v1": "2027-01-13T22:00", // Lạng Sơn
   "kh1201-v1": "2027-01-17T22:00", // Khánh Hòa
-  "pt1203-v1": "2027-01-20T22:00" // Phú Thọ
+  "pt1203-v1": "2027-01-20T22:00", // Phú Thọ
+  "tq1205-v1": "2027-01-24T22:00" // Tuyên Quang
 };
 
 /* Giờ lấy từ máy chủ, không theo đồng hồ của máy học sinh */

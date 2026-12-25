@@ -37,6 +37,7 @@ li .lk{display:flex;gap:20px} .lk a{color:var(--accent);font-weight:600;padding:
 <h1>Đề cuối kì I Toán 12</h1>
 <p>Đề của các Sở GD&amp;ĐT, năm học 2026–2027. Bấm Làm bài để làm ngay trên máy: chấm điểm từng câu, lời giải từng bước, câu khó có mô hình xoay được. Muốn làm trên giấy thì tải đề PDF. Làm xong hết các câu trên máy thì tải được bài giải PDF. Đề có hạn thì nhớ bấm Nộp điểm trước hạn, nộp sau hạn vẫn được và ghi là trễ.</p>
 <ul>
+<li><div><h3>Tuyên Quang</h3><p>Mã đề 1205</p><p class="lk"><a href="https://drive.google.com/uc?export=download&amp;id=1FK_a8eUd3x0ooGidBY5dyBnkcFzvnBWY">Tải đề</a></p></div><a class="go" href="tuyen-quang-1205/" aria-label="Làm bài đề Tuyên Quang">Làm bài</a></li>
 <li><div><h3>Tây Ninh</h3><p>Mã đề 204, thi 24/12/2026</p><p class="lk"><a href="https://drive.google.com/uc?export=download&amp;id=1paaPXuJq1GYzkmx-1tBXajRjgcSLUjbK">Tải đề</a></p></div><a class="go" href="tay-ninh-204/" aria-label="Làm bài đề Tây Ninh">Làm bài</a></li>
 <li><div><h3>Hà Tĩnh</h3><p>Thi 23/12/2026</p><p class="lk"><a href="https://drive.google.com/uc?export=download&amp;id=1IOlhRT4JYp2cTyd15_P0GJXqpZ8LGxlm">Tải đề</a></p></div><a class="go" href="ha-tinh/" aria-label="Làm bài đề Hà Tĩnh">Làm bài</a></li>
 <li><div><h3>TP. Hồ Chí Minh</h3><p>Mã đề 2601, thi 22/12/2026</p><p class="lk"><a href="https://drive.google.com/uc?export=download&amp;id=1DSnJTJcpDN6RJ1ZbFzx--XsI-BVAWMY_">Tải đề</a></p></div><a class="go" href="tp-hcm-2601/" aria-label="Làm bài đề TP. Hồ Chí Minh">Làm bài</a></li>
@@ -48,10 +49,10 @@ li .lk{display:flex;gap:20px} .lk a{color:var(--accent);font-weight:600;padding:
 <li><div><h3>Phú Thọ</h3><p>Mã đề 1203</p><p class="lk"><a href="https://drive.google.com/uc?export=download&amp;id=1ZGaeaM0XCExsxOCdFl1AkW2dE2rXoRol">Tải đề</a></p></div><a class="go" href="phu-tho-1203/" aria-label="Làm bài đề Phú Thọ">Làm bài</a></li>
 </ul>
 </main>
-<script src="cauhinh.js?v=4"></script>
+<script src="cauhinh.js?v=5"></script>
 <script>
 /* hạn nộp lấy từ cauhinh.js */
-const K = { "tay-ninh-204/": "tn204-v1", "ha-tinh/": "ht2026-v1", "quang-ninh-0101/": "qn0101-v1", "dong-nai-1202/": "dn1202-v1", "lang-son-255/": "ls255-v1", "khanh-hoa-1201/": "kh1201-v1", "phu-tho-1203/": "pt1203-v1" };
+const K = { "tay-ninh-204/": "tn204-v1", "ha-tinh/": "ht2026-v1", "quang-ninh-0101/": "qn0101-v1", "dong-nai-1202/": "dn1202-v1", "lang-son-255/": "ls255-v1", "khanh-hoa-1201/": "kh1201-v1", "phu-tho-1203/": "pt1203-v1", "tuyen-quang-1205/": "tq1205-v1" };
 const ghiHan = () => document.querySelectorAll("li").forEach(li => {
   const k = K[li.querySelector(".go").getAttribute("href")]; if (!k) return; const t = hanCua(k), s = docMay(k) || {}; li.querySelector(".han")?.remove(); if (!t) return;
   const p = document.createElement("p"); p.className = "han"; p.textContent = s.sent ? s.tre ? "Đã nộp, trễ hạn" : "Đã nộp" : t.qua ? "Đã qua hạn " + t.hanChu + ", vẫn nộp được" : "Hạn nộp " + t.hanChu; li.querySelector("h3").after(p);

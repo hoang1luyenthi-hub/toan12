@@ -199,12 +199,12 @@ let S = { a: {}, done: {} }, hero;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
 const part = q => q.id.match(/^[IV]+/)[0], maxP = { I: .25, II: 1, III: .5, IV: .5 };
 const num = s => { s = String(s ?? "").replace(/\s+/g, "").replace(",", ".").replace(/[−–]/, "-"); const ps = s.match(/^(-?\d+)\s*\/\s*(\d+)$/); if (ps) return ps[1] / ps[2]; return /^-?\d+(\.\d+)?$/.test(s) ? +s : NaN; };
-/* điểm tối đa của một câu: đề đổi maxP.I, maxP.IV..., hoặc ghi q.diem; câu nhiều ô q.k = [{ l: nhãn, n: [các số], d: điểm, u: đơn vị }] */
+/* điểm tối đa của một câu: đề đổi maxP.I, maxP.IV..., hoặc ghi q.diem; câu nhiều ô q.k = [{ l: nhãn, n: [các số], d: điểm, u: đơn vị, e: sai số cho phép, ghi: đáp số viết sẵn }] */
 const tran = q => q.k ? q.k.reduce((s, t) => s + t.d, 0) : q.diem ?? maxP[part(q)];
 const trung = (v, n, e = 1e-9) => Math.abs(num(n >= 1000 ? String(v ?? "").replace(/\.(?=\d{3}$)/, "") : v) - n) <= e;
-const tungo = q => { let i = 0; const a = S.a[q.id] || []; return q.k.map(t => t.n.map(n => trung(a[i++], n))); };
+const tungo = q => { let i = 0; const a = S.a[q.id] || []; return q.k.map(t => t.n.map(n => trung(a[i++], n, t.e))); };
 const banphim = () => Q.some(q => q.n < 0 || q.k?.some(t => t.n.some(v => v < 0))) ? "text" : "decimal";
-const dapso = q => q.k ? q.k.map(t => `${t.l}: ${t.n.length > 1 ? "(" + t.n.map(v => fmt(v, 4)).join("; ") + ")" : fmt(t.n[0], 4)}${t.u ? " " + t.u : ""}`).join("; ") : (q.ghi || fmt(q.n, 4)) + (q.u ? " " + q.u : "");
+const dapso = q => q.k ? q.k.map(t => `${t.l}: ${t.ghi ? t.ghi : t.n.length > 1 ? "(" + t.n.map(v => fmt(v, 4)).join("; ") + ")" : fmt(t.n[0], 4)}${t.u ? " " + t.u : ""}`).join("; ") : (q.ghi || fmt(q.n, 4)) + (q.u ? " " + q.u : "");
 function points(q) { const a = S.a[q.id]; if (!S.done[q.id] || S.done[q.id] === "skip") return 0; if (q.o) return a === q.a ? tran(q) : 0; if (q.k) return tungo(q).reduce((s, r, i) => s + (r.every(Boolean) ? q.k[i].d : 0), 0); if (q.d) return [0, .1, .25, .5, 1][q.a.filter((v, i) => a[i] === v).length]; return trung(a, q.n, q.eps) ? tran(q) : 0; }
 
 function build() {
@@ -258,7 +258,7 @@ function openSol(q, card) {
   const dt = el("details", "", "<summary>Xem cả lời giải một lượt</summary>"); dt.append(list(), el("p", "ans", ansT)); box.append(dt);
 }
 /* file bài giải trên Drive, theo KEY của từng đề; nút tải chỉ hiện khi đã làm hết các câu */
-const GIAI = { "hcm2601-v1": "19Yb1txFDibjiOJkEwr8JmsHCcP1nqyQi", "hn1205-v1": "1rNXU22viEvDk48H1GoGdVLni4zPzSNHH", "qn0101-v1": "15lCPZKcyk1LFOmVUVtVrEGBPniilNnF9", "dn1202-v1": "1-hs40jwokCvtNe-YZskvn_RK2LhjAQ-M", "ls255-v1": "1QYScCC0qbbNk8xZ6AUACh9zYtJbbR9bF", "tn204-v1": "1W9CTz-XEvZ_fBsGCosg2g_KnCpO2OV7T", "ht2026-v1": "14s1nXhxw3QrbuGwX6P-q7ResfLHR-tyU", "kh1201-v1": "18HRzuRF_sUBPnrzoTw6oVjOCUFU_EZrv", "pt1203-v1": "1G3FYd-6xWXIOfSehM8qgvuopOLIFa9Xx" };
+const GIAI = { "hcm2601-v1": "19Yb1txFDibjiOJkEwr8JmsHCcP1nqyQi", "hn1205-v1": "1rNXU22viEvDk48H1GoGdVLni4zPzSNHH", "qn0101-v1": "15lCPZKcyk1LFOmVUVtVrEGBPniilNnF9", "dn1202-v1": "1-hs40jwokCvtNe-YZskvn_RK2LhjAQ-M", "ls255-v1": "1QYScCC0qbbNk8xZ6AUACh9zYtJbbR9bF", "tn204-v1": "1W9CTz-XEvZ_fBsGCosg2g_KnCpO2OV7T", "ht2026-v1": "14s1nXhxw3QrbuGwX6P-q7ResfLHR-tyU", "kh1201-v1": "18HRzuRF_sUBPnrzoTw6oVjOCUFU_EZrv", "pt1203-v1": "1G3FYd-6xWXIOfSehM8qgvuopOLIFa9Xx", "tq1205-v1": "1VzwN9BpfAv96ISicifec8KV49rOiRkpQ" };
 function taiGiai(n) {
   const id = GIAI[KEY], con = Q.length - n, b = el("div", "tai"); if (!id) return b;
   b.innerHTML = con ? `<h3>Bài giải PDF</h3><p>Làm đủ ${Q.length} câu thì tải được, còn ${con} câu.</p>` : `<h3>Bài giải PDF</h3><p>Em đã làm đủ ${Q.length} câu, tải bài giải cả đề về xem lại nhé.</p><a class="btn" href="https://drive.google.com/uc?export=download&id=${id}">Tải bài giải</a>`;
